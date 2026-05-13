@@ -15,7 +15,7 @@ function sendMail($to, $subject, $body) {
         $mail->Host       = 'smtp.gmail.com';
         $mail->SMTPAuth   = true;
         $mail->Username   = '';
-        $mail->Password   = ''; // your app password
+        $mail->Password   = ''; // My app password
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = 587;
 
