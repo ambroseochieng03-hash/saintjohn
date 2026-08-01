@@ -41,6 +41,20 @@ if (isset($_POST['add_product'])) {
 
     if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
 
+        $allowed = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/bmp',
+            'image/avif'
+        ];
+
+        $mime = mime_content_type($_FILES['image']['tmp_name']);
+
+        if (!in_array($mime, $allowed)) {
+            die("Only image uploads are allowed.");
+        }
+
         $upload_dir = __DIR__ . '/../uploads/youth_store/';
 
         if (!file_exists($upload_dir)) {
@@ -48,9 +62,11 @@ if (isset($_POST['add_product'])) {
         }
 
         $image = time() . "_" . basename($_FILES['image']['name']);
-        $tmp = $_FILES['image']['tmp_name'];
 
-        move_uploaded_file($tmp, $upload_dir . $image);
+        move_uploaded_file(
+            $_FILES['image']['tmp_name'],
+            $upload_dir . $image
+        );
     }
 
     $stmt = $conn->prepare("
@@ -96,12 +112,28 @@ if (isset($_POST['update_product'])) {
 
     if (!empty($_FILES['image']['name'])) {
 
+        $allowed = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/bmp',
+            'image/avif'
+        ];
+
+        $mime = mime_content_type($_FILES['image']['tmp_name']);
+
+        if (!in_array($mime, $allowed)) {
+            die("Only image uploads are allowed.");
+        }
+
         $upload_dir = __DIR__ . '/../uploads/youth_store/';
 
         $image = time() . "_" . basename($_FILES['image']['name']);
-        $tmp = $_FILES['image']['tmp_name'];
 
-        move_uploaded_file($tmp, $upload_dir . $image);
+        move_uploaded_file(
+            $_FILES['image']['tmp_name'],
+            $upload_dir . $image
+        );
 
         $image_sql = ", image='$image'";
     }
@@ -271,6 +303,37 @@ button {
     background: green;
     color: white;
 }
+
+.edit{
+    background:#D4AF37;
+    color:white;
+}
+
+@media (max-width:768px){
+
+    .grid{
+        grid-template-columns:repeat(2,1fr);
+        gap:10px;
+    }
+
+    .card{
+        padding:12px;
+    }
+
+    .card img{
+        height:180px;
+        object-fit:cover;
+    }
+
+    .actions a{
+        display:block;
+        width:100%;
+        text-align:center;
+        margin:4px 0;
+        box-sizing:border-box;
+    }
+
+}
 </style>
 
 <div class="container">
@@ -320,16 +383,21 @@ button {
 
         <!-- DISCOUNT -->
         <input type="number"
-               name="discount_price"
-               placeholder="Discount Price (optional)"
-               value="<?= $edit_product['discount_price'] ?? '' ?>">
+                name="discount_price"
+                placeholder="Discount Price"
+                value="<?= $edit_product['discount_price'] ?? '' ?>"
+                required>
 
         <!-- DESCRIPTION -->
         <textarea name="description"
-                  placeholder="Description"><?= $edit_product['description'] ?? '' ?></textarea>
+                    placeholder="Description"
+                    required><?= $edit_product['description'] ?? '' ?></textarea>
 
         <!-- IMAGE -->
-        <input type="file" name="image">
+        <input type="file"
+                name="image"
+                accept=".jpg,.jpeg,.png,.webp,.bmp,.avif,image/*"
+                <?= $edit_product ? '' : 'required' ?>>
 
         <!-- BUTTON -->
         <?php if ($edit_product): ?>
@@ -398,15 +466,15 @@ button {
             Toggle
         </a>
 
+        <a class="edit"
+           href="?page=youth_store&edit=<?= $p['id'] ?>">
+            Edit
+        </a>
+
         <a class="delete"
            href="?page=youth_store&delete=<?= $p['id'] ?>"
            onclick="return confirm('Delete this product?')">
             Delete
-        </a>
-
-        <a class="edit"
-           href="?page=youth_store&edit=<?= $p['id'] ?>">
-            Edit
         </a>
 
     </div>

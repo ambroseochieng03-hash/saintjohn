@@ -1,6 +1,6 @@
 <?php
 include '../includes/db.php';
-include '../includes/auth.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));

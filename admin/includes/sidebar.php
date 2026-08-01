@@ -1,6 +1,7 @@
 <aside class="sidebar">
 
-    <a href="dashboard.php?page=dashboard">🏠 Dashboard</a>
+    <a href="dashboard.php?page=dashboard"> Dashboard</a>
+    <a href="dashboard.php?page=home_manager">🏠 Home Manager</a>
     <a href="dashboard.php?page=chat">💬 Chatbot</a>
     <a href="dashboard.php?page=announcements">📢 Announcements</a>
     <a href="dashboard.php?page=youth">👥 Youth</a>

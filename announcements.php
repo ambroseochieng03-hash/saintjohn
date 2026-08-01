@@ -103,7 +103,7 @@ body {
 
 .badge.urgent {
     background: red;
-    animation: pulse 1s infinite;
+    animation: blink 1s infinite;
 }
 
 @keyframes blink {
@@ -217,9 +217,21 @@ body {
 
                         <!-- NON-IMAGE FILE -->
                         <?php if ($has_file && !$is_image): ?>
-                            <a href="<?php echo $file_path; ?>" target="_blank" class="file-link">
-                                📄 Open <?php echo htmlspecialchars($row['title']); ?>
+
+                            <?php
+                                $documentLabel = !empty($row['caption'])
+                                    ? $row['caption']
+                                    : $row['title'];
+                            ?>
+
+                            <a href="<?php echo $file_path; ?>"
+                            target="_blank"
+                            class="file-link">
+
+                                📄 <?php echo htmlspecialchars($documentLabel); ?>
+
                             </a>
+
                         <?php endif; ?>
 
                         <!-- DATE -->

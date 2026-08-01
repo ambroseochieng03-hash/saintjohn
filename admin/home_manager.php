@@ -115,9 +115,24 @@ small {
     $res = $conn->query("SELECT * FROM home_sliders ORDER BY id DESC");
     while($row = $res->fetch_assoc()):
     ?>
-        <div class="item">
-            🖼 <?= $row['title'] ?? 'No title' ?>
-            <a href="delete_home.php?type=slider&id=<?= $row['id'] ?>">❌</a>
+        <div class="item" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+
+            <div style="display:flex; align-items:center; gap:10px;">
+                <?php if (!empty($row['file'])): ?>
+                    <img src="../uploads/<?= htmlspecialchars($row['file']) ?>"
+                        style="width:50px; height:40px; object-fit:cover; border-radius:6px;">
+                <?php endif; ?>
+
+                <div>
+                    🖼 <?= htmlspecialchars($row['title'] ?? 'No title') ?>
+                </div>
+            </div>
+
+            <a href="delete_home.php?type=slider&id=<?= $row['id'] ?>"
+            style="color:white; background:#c0392b; padding:4px 8px; border-radius:6px; text-decoration:none;">
+                ❌
+            </a>
+
         </div>
     <?php endwhile; ?>
     </div>

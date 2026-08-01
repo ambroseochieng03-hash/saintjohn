@@ -151,7 +151,7 @@ body {
 
 .urgent {
     background: red;
-    animation: pulse 1s infinite;
+    animation: blink 1s infinite;
 }
 
 @keyframes blink {
@@ -237,9 +237,21 @@ body {
                 <?php endif; ?>
 
                 <?php if(!empty($post['file']) && $post['file_type'] !== 'image'): ?>
-                    <a href="admin/uploads/<?php echo $page_name; ?>/<?php echo htmlspecialchars($post['file']); ?>" target="_blank">
-                        📄 Open File
+
+                    <?php
+                        $documentLabel = !empty($post['caption'])
+                            ? $post['caption']
+                            : $post['title'];
+                    ?>
+
+                    <a href="admin/uploads/<?php echo $page_name; ?>/<?php echo htmlspecialchars($post['file']); ?>"
+                    target="_blank"
+                    class="file-link">
+
+                        📄 <?php echo htmlspecialchars($documentLabel); ?>
+
                     </a>
+
                 <?php endif; ?>
 
             </div>
@@ -270,9 +282,20 @@ body {
             <?php endif; ?>
 
             <?php if(!empty($post['file']) && $post['file_type'] !== 'image'): ?>
-                <a href="admin/uploads/<?php echo $page_name; ?>/<?php echo htmlspecialchars($post['file']); ?>" target="_blank">
-                    📄 Open File
+
+                <?php
+                    $documentLabel = !empty($post['caption'])
+                        ? $post['caption']
+                        : $post['title'];
+                ?>
+
+                <a href="admin/uploads/<?php echo $page_name; ?>/<?php echo htmlspecialchars($post['file']); ?>"
+                target="_blank">
+
+                    📄 <?php echo htmlspecialchars($documentLabel); ?>
+
                 </a>
+
             <?php endif; ?>
 
         </div>

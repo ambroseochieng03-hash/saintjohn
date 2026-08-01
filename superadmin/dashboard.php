@@ -1,4 +1,15 @@
 <?php
+
+/*
+----------------
+DISPLAY ERRORS
+-----------------
+*/
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+
 /*
 |--------------------------------------------------------------------------
 | SUPERADMIN DASHBOARD - ST JOHN CHURCH
@@ -16,16 +27,6 @@ session_start();
 include 'auth.php';
 include '../includes/db.php';
 include '../includes/mail.php';
-
-
-/*
-----------------
-DISPLAY ERRORS
------------------
-*/
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 
 
 /*

@@ -623,25 +623,100 @@ $links = $linkStmt->get_result();
 <?php endif; ?>
 
 <!-- =========================================================
-     MASS & SACRAMENTS
+     MASS 
 ========================================================= -->
 <section class="section mass-section">
-    <h2>⛪ Mass & Sacraments</h2>
+    <h2>⛪ Mass </h2>
 
     <div class="mass-grid">
 
         <?php while($m = $mass->fetch_assoc()): ?>
+
+            <?php
+                $title = $m['title'];
+                $desc  = $m['description'];
+
+                // Default values (fallback for old records)
+                $day = $time = $type = $location = "";
+
+                /*
+                 * NEW FORMAT PARSING
+                 * Expected format stored in DB:
+                 * Day: Sunday | Time: 8:00 AM | Type: Youth Mass | Location: Main Church
+                */
+                if (strpos($desc, 'Day:') !== false) {
+
+                    preg_match('/Day:\s*(.*?)\s*\|/', $desc, $d1);
+                    preg_match('/Time:\s*(.*?)\s*\|/', $desc, $d2);
+                    preg_match('/Type:\s*(.*?)\s*\|/', $desc, $d3);
+                    preg_match('/Location:\s*(.*)/', $desc, $d4);
+
+                    $day = $d1[1] ?? '';
+                    $time = $d2[1] ?? '';
+                    $type = $d3[1] ?? '';
+                    $location = $d4[1] ?? '';
+                }
+            ?>
+
             <div class="mass-card">
 
                 <div class="mass-title">
-                    ⛪ <?= htmlspecialchars($m['title']) ?>
+                    ⛪ <?= htmlspecialchars($title) ?>
                 </div>
 
                 <div class="mass-body">
-                    <?= nl2br(htmlspecialchars($m['description'])) ?>
+
+                    <?php if ($day || $time || $type || $location): ?>
+
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+
+                            <?php if ($day): ?>
+                                <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:#f6f6f6; border-radius:10px;">
+                                    <span style="font-size:14px;"></span>
+                                    <strong style="color:#5D0011; min-width:60px;">Day:</strong>
+                                    <span style="color:#333;"><?= htmlspecialchars($day) ?></span>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if ($time): ?>
+                                <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:#f6f6f6; border-radius:10px;">
+                                    <span style="font-size:14px;"></span>
+                                    <strong style="color:#5D0011; min-width:60px;">Time:</strong>
+                                    <span style="color:#333;"><?= htmlspecialchars($time) ?></span>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if ($type): ?>
+                                <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:#f6f6f6; border-radius:10px;">
+                                    <span style="font-size:14px;"></span>
+                                    <strong style="color:#5D0011; min-width:60px;">Type:</strong>
+                                    <span style="color:#333;"><?= htmlspecialchars($type) ?></span>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if ($location): ?>
+                                <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:#f6f6f6; border-radius:10px;">
+                                    <span style="font-size:14px;"> </span>
+                                    <strong style="color:#5D0011; min-width:60px;">Location:</strong>
+                                    <span style="color:#333;"><?= htmlspecialchars($location) ?></span>
+                                </div>
+                            <?php endif; ?>
+
+                        </div>
+
+                    <?php else: ?>
+
+                        <!-- OLD FORMAT FALLBACK -->
+                        <div style="margin-top:10px; color:#333; line-height:1.6;">
+                            <?= nl2br(htmlspecialchars($desc)) ?>
+                        </div>
+
+                    <?php endif; ?>
+
                 </div>
 
             </div>
+
         <?php endwhile; ?>
 
     </div>
@@ -691,7 +766,7 @@ $links = $linkStmt->get_result();
 
 
 <!-- =========================================================
-     LINKS / UPDATES (CLICKABLE & MODERN UI)
+     LINKS 
 ========================================================= -->
 <section class="section">
     <h2>🔗 Updates & Links</h2>
@@ -701,19 +776,16 @@ $links = $linkStmt->get_result();
         <?php while($l = $links->fetch_assoc()): ?>
 
             <?php
-                // Raw DB values
                 $title = htmlspecialchars($l['title']);
                 $desc  = htmlspecialchars($l['description']);
 
-                // Clean URL safely
-                $url = trim($l['url']);
+                // URL handling (NOT displayed anywhere)
+                $url = trim($l['caption']); // (your DB uses caption as URL)
 
-                // FIX: ensure proper external link format
-                if (!empty($url) && !preg_match("~^(https?://|http://)~i", $url)) {
+                if (!empty($url) && !preg_match("~^(https?://)~i", $url)) {
                     $url = "https://" . $url;
                 }
 
-                // fallback if empty
                 if (empty($url)) {
                     $url = "#";
                 }
@@ -724,22 +796,23 @@ $links = $linkStmt->get_result();
                     : null;
             ?>
 
-            <!-- CLICKABLE CARD -->
+            <!-- CLICKABLE CARD (URL HIDDEN INSIDE HREF ONLY) -->
             <a href="<?= htmlspecialchars($url) ?>" target="_blank" class="link-card">
 
-                <!-- IMAGE -->
                 <?php if ($img): ?>
                     <div class="link-image">
                         <img src="<?= htmlspecialchars($img) ?>" alt="<?= $title ?>">
                     </div>
                 <?php endif; ?>
 
-                <!-- CONTENT -->
                 <div class="link-content">
 
                     <h3><?= $title ?></h3>
 
-                    <p><?= $desc ?></p>
+                    <!-- DESCRIPTION ONLY (NO URL EVER SHOWN) -->
+                    <?php if (!empty($desc)): ?>
+                        <p><?= $desc ?></p>
+                    <?php endif; ?>
 
                     <span class="open-link">
                         Open link →
@@ -754,7 +827,6 @@ $links = $linkStmt->get_result();
     </div>
 </section>
 
-
 <!-- =========================================================
      SACRAMENTS
 ========================================================= -->
@@ -764,17 +836,111 @@ $links = $linkStmt->get_result();
     <div class="sacrament-grid">
 
         <?php while($s = $sacraments->fetch_assoc()): ?>
+
+            <?php
+                $title = $s['title'];
+                $desc  = $s['description'];
+
+                // Default values (old format safe fallback)
+                $type = $date = $location = $content = "";
+
+                /*
+                 * NEW FORMAT EXPECTED:
+                 * Type: Baptism | Date: 2026-01-01 | Location: Main Church
+                 *
+                 * Content is stored after structure OR inline below
+                */
+
+                if (strpos($desc, 'Type:') !== false) {
+
+                    preg_match('/Type:\s*(.*?)\s*\|/', $desc, $t1);
+                    preg_match('/Date:\s*(.*?)\s*\|/', $desc, $t2);
+                    preg_match('/Location:\s*(.*?)\s*\n/', $desc, $t3);
+
+                    $type = $t1[1] ?? '';
+                    $date = $t2[1] ?? '';
+                    $location = $t3[1] ?? '';
+
+                    // Everything after first line becomes content (if exists)
+                    $parts = explode("\n", $desc, 2);
+                    $content = $parts[1] ?? '';
+                }
+            ?>
+
             <div class="sacrament-card">
 
                 <div class="sacrament-title">
-                    ✝ <?= htmlspecialchars($s['title']) ?>
+                    ✝ <?= htmlspecialchars($title) ?>
                 </div>
 
                 <div class="sacrament-text">
-                    <?= nl2br(htmlspecialchars($s['description'])) ?>
+
+                    <?php if ($type || $date || $location || $content): ?>
+
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+
+                            <!-- META GRID -->
+                            <?php if ($type || $date || $location): ?>
+                                <div style="display:flex; flex-direction:column; gap:8px;">
+
+                                    <?php if ($type): ?>
+                                        <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; background:#f6f6f6; border-radius:10px;">
+                                            <span>🕊</span>
+                                            <strong style="color:#5D0011; min-width:55px;">Type:</strong>
+                                            <span style="color:#333;"><?= htmlspecialchars($type) ?></span>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <?php if ($date): ?>
+                                        <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; background:#f6f6f6; border-radius:10px;">
+                                            <span>📅</span>
+                                            <strong style="color:#5D0011; min-width:55px;">Date:</strong>
+                                            <span style="color:#333;"><?= htmlspecialchars($date) ?></span>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <?php if ($location): ?>
+                                        <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; background:#f6f6f6; border-radius:10px;">
+                                            <span>📍</span>
+                                            <strong style="color:#5D0011; min-width:55px;">Location:</strong>
+                                            <span style="color:#333;"><?= htmlspecialchars($location) ?></span>
+                                        </div>
+                                    <?php endif; ?>
+
+                                </div>
+                            <?php endif; ?>
+
+                            <!-- CONTENT BLOCK -->
+                            <?php if ($content): ?>
+                                <div style="
+                                    margin-top:6px;
+                                    padding:12px 14px;
+                                    background:#fff;
+                                    border-left:4px solid #D4AF37;
+                                    border-radius:10px;
+                                    color:#333;
+                                    line-height:1.6;
+                                    font-size:0.95rem;
+                                ">
+                                    <?= nl2br(htmlspecialchars($content)) ?>
+                                </div>
+                            <?php endif; ?>
+
+                        </div>
+
+                    <?php else: ?>
+
+                        <!-- OLD FORMAT FALLBACK -->
+                        <div style="margin-top:10px; color:#333; line-height:1.6;">
+                            <?= nl2br(htmlspecialchars($desc)) ?>
+                        </div>
+
+                    <?php endif; ?>
+
                 </div>
 
             </div>
+
         <?php endwhile; ?>
 
     </div>
